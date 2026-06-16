@@ -12,6 +12,8 @@ import (
 )
 
 func main() {
+	config.InitConfig()
+
 	repository.InitDB()
 	log.Println("数据库初始化成功")
 

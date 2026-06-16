@@ -1,21 +1,41 @@
 package config
 
-const (
+import (
+	"encoding/json"
+	"log"
+	"os"
+
+	"github.com/joho/godotenv"
+)
+
+var (
 	NodeSecretToken = "MC_CHECKER_SUPER_SECRET_2026"
 	ServerPort      = ":8080"
+	EdgeNodes       []NodeConfig
 )
 
 type NodeConfig struct {
-	Name string
-	URL  string
-	Geo  []float64
+	Name string    `json:"Name"`
+	URL  string    `json:"URL"`
+	Geo  []float64 `json:"Geo"`
 }
 
-// 定义边缘节点及其物理坐标
-var EdgeNodes = []NodeConfig{
-	{
-		Name: "🇨🇳 广西节点",
-		URL:  "http://localhost:8081",
-		Geo:  []float64{23.1317, 113.266},
-	},
+func InitConfig() {
+	_ = godotenv.Load()
+
+	if token := os.Getenv("NODE_SECRET_TOKEN"); token != "" {
+		NodeSecretToken = token
+	}
+
+	if port := os.Getenv("CENTRAL_PORT"); port != "" {
+		ServerPort = port
+	}
+
+	nodesJSON := os.Getenv("EDGE_NODES")
+	if nodesJSON != "" {
+		err := json.Unmarshal([]byte(nodesJSON), &EdgeNodes)
+		if err != nil {
+			log.Fatalf("解析 EDGE_NODES 环境变量失败: %v\n请检查 JSON 格式是否正确！", err)
+		}
+	}
 }
